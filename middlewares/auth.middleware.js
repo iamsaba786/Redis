@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const UserModel = require("../models/user.model");
 const redis = require("redis");
+const cacheIntance = require("../services/cache.services");
 
 const authMiddleware = async (req, res, next) => {
   try {
@@ -10,12 +11,13 @@ const authMiddleware = async (req, res, next) => {
         message: "Token not found",
       });
 
-    let isBlacklisted = redis.get(token);
+    let isBlackListed = await cacheIntance.get(token);
 
-    if (isBlacklisted)
+    if (isBlackListed) {
       return res.status(400).json({
-        message: "chutiya mat bna mene blacklist kardiya",
+        message: "token blacklisted! Unauthorized",
       });
+    }
 
     let decode = jwt.verify(token, process.env.JWT_SECRET);
 

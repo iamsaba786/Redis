@@ -1,5 +1,6 @@
 const UserModel = require("../models/user.model");
 const jwt = require("jsonwebtoken");
+const cacheIntance = require("../services/cache.services");
 
 const registerController = async (req, res) => {
   try {
@@ -77,7 +78,7 @@ const logoutController = async (req, res) => {
 
     let token = req.cookies.token;
 
-    redis.set(token, "blacklisted");
+    await cacheIntance.set(token, "blacklisted");
 
     res.clearCookie("token");
 
